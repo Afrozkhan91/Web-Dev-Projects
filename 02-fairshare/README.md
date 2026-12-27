@@ -1,5 +1,7 @@
 # Fairshare
 
+[Live demo](https://fairshare-afrozkhan91.vercel.app/)
+
 A local INR bill splitter built with AI assistance. A responsive HTML form and a JSON endpoint share one Node.js calculation function. No external services, accounts or packages are required.
 
 ## Run locally

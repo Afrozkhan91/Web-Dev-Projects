@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shortlist | Application tracker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8f4;color:#173d35;font:16px/1.5 system-ui,sans-serif}
+main,header{width:min(1100px,92%);margin:auto}
+header,.flex,article{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:24px 0;border-bottom:1px solid #d7dfd9}
+strong{font-size:21px;letter-spacing:-1px}
+small,p{color:#526961}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.055em;margin:0 0 12px}
+p,h2{margin:0}
+.hero{padding:44px 0 30px}
+button,input,select{font:inherit;color:inherit;border:1px solid #d2ddd6;background:white;padding:11px 15px;border-radius:10px;max-width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:#157257}
+.primary{background:#125844;color:white;border-color:#125844}
+.primary:hover{background:#0c4131}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{padding:20px;border-radius:16px;background:#e1ebe6}
+.stat:first-child{background:#173d35;color:white}
+.stat:nth-child(3){background:#e8e3fb}
+.stat:last-child{background:#e2f2bc}
+.stat b{display:block;font-size:34px}
+.tools{margin:32px 0 16px;flex-wrap:wrap}
+#search{flex:1;min-width:0}
+article{padding:20px;background:white;border-bottom:1px solid #e2e7e1}
+article:first-child{border-radius:16px 16px 0 0}
+article:last-child{border-radius:0 0 16px 16px}
+.icon{display:grid;place-items:center;background:#f2f4ed;border-radius:12px;width:46px;height:46px;font-weight:700}
+.job{flex:1;min-width:0;overflow-wrap:anywhere}
+.job b{display:block}
+time{width:130px;color:#526961;font-size:14px}
+.badge{width:100px;text-align:center;padding:5px;background:#e1ebe6;border-radius:20px;font-size:14px}
+.Interview{background:#e8e3fb}.Offer{background:#e2f2bc}.Closed{background:#f7e1dd}
+dialog{width:min(430px,94%);border:0;border-radius:20px;color:inherit;padding:26px}
+dialog::backdrop{background:#0a262293}
+label{display:block;margin:15px 0}
+label input,label select{display:block;margin-top:5px;width:100%}
+#remove{color:#982e2e}
+footer{margin:22px 0 48px;flex-wrap:wrap}
+#message{margin:15px 0}
+@media(max-width:660px){
+#stats{grid-template-columns:1fr 1fr}.stat{padding:12px}
+.hero{align-items:flex-start;flex-direction:column;padding:25px 0}
+article{display:grid;grid-template-columns:1fr auto;padding:14px}.icon{display:none}
+time{grid-row:2}.badge{justify-self:end}article button{justify-self:end;padding:6px 15px}
+header small{max-width:145px;text-align:right}.tools{margin-top:20px}
+}
+</style>
+<header><strong>◩ Shortlist</strong><small>Stored in this browser only</small></header>
+<main>
+<div class="flex hero"><div><h1>Applications</h1><p>Track each role from application to offer.</p></div>
+<button class="primary" id="add">+ Add application</button></div>
+<section id="stats" aria-label="Application totals"></section>
+<div class="flex tools"><input type="search" id="search" placeholder="Search roles or companies" aria-label="Search roles or companies">
+<select id="filter" aria-label="Filter by stage"><option value="">All stages</option></select></div>
+<section id="jobs" aria-label="Matching applications"></section>
+<p id="message" role="status"></p>
+<footer class="flex"><small id="note"></small><button id="clear">Remove examples</button></footer>
+</main>
+<dialog aria-labelledby="heading"><form>
+<h2 id="heading">Add application</h2>
+<label>Company<input name="company" maxlength="80" required pattern=".*\S.*"></label>
+<label>Role<input name="role" maxlength="100" required pattern=".*\S.*"></label>
+<label>Date applied<input name="date" type="date" required></label>
+<label>Stage<select name="stage"></select></label>
+<div class="flex"><button type="button" id="remove">Delete</button><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></div>
+</form></dialog>
+<script type="module">
+const $ = selector => document.querySelector(selector);
+const form = $('form'), modal = $('dialog'), fields = form.elements;
+const stages = ['Applied','Interview','Offer','Closed'];
+const key = 'shortlist.v1';
+const localDay = date => new Date(date - date.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const examples = [
+  ['Juniper Works','Frontend Developer','Interview'],
+  ['Cloud Finch','Python Developer','Applied'],
+  ['Mint Studio','Full Stack Intern','Offer'],
+  ['Orbit Grove','React Developer','Applied']
+].map(([company,role,stage],i) => ({
+  company,role,stage,date:localDay(new Date(Date.now()-86400000*(i+1))),sample:true
+}));
+let jobs = examples, editing = -1, locked = false;
+try {
+  const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
+  if (saved !== null) {
+    if (!Array.isArray(saved) || !saved.every(j => j && stages.includes(j.stage) &&
+      [j.role,j.company,j.date].every(v => typeof v === 'string'))) throw Error();
+    jobs = saved;
+  }
+} catch {
+  locked = true;
+  $('#message').textContent = 'Cannot read saved data. Changes are disabled to protect your records.';
+}
+for (const stage of stages) {
+  $('#filter').add(new Option(stage,stage));
+  fields.stage.add(new Option(stage,stage));
+}
+function element(tag, text, style='') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = style;
+  return node;
+}
+function render() {
+  $('#stats').replaceChildren();
+  for (const name of ['Total','Applied','Interview','Offer']) {
+    const card = element('div',name,'stat');
+    card.append(element('b', name==='Total' ? jobs.length : jobs.filter(j=>j.stage===name).length));
+    $('#stats').append(card);
+  }
+  const query = $('#search').value.toLowerCase().trim(), stage = $('#filter').value;
+  const list = $('#jobs');
+  list.replaceChildren();
+  jobs.forEach((job,index) => {
+    if ((stage && job.stage!==stage) || !(job.role+' '+job.company).toLowerCase().includes(query)) return;
+    const row = element('article','');
+    const info = element('div','','job');
+    info.append(element('b',job.role),element('small',job.company+(job.sample?' · Example':'')));
+    const edit = element('button','Edit');
+    edit.setAttribute('aria-label','Edit '+job.role+' at '+job.company);
+    edit.onclick = () => openEditor(index);
+    edit.disabled = locked;
+    row.append(element('span',job.company.slice(0,2).toUpperCase(),'icon'),info,
+      element('time',job.date),element('span',job.stage,'badge '+job.stage),edit);
+    list.append(row);
+  });
+  $('#note').textContent = list.childElementCount+' of '+jobs.length+' shown';
+  if (!list.childElementCount) list.append(element('p',jobs.length?'No matches. Try another search or stage.':'No applications yet. Add your first role above.'));
+  $('#clear').hidden = !jobs.some(j=>j.sample) || locked;
+  $('#add').disabled = locked;
+}
+function save(next) {
+  try { localStorage.setItem(key, JSON.stringify(next)); }
+  catch { alert('Could not save. Check browser storage and try again.'); return; }
+  jobs = next;
+  modal.close();
+  $('#message').textContent = 'Changes saved.';
+  render();
+}
+function openEditor(index) {
+  editing = index;
+  const job = jobs[index] ?? {company:'',role:'',date:localDay(new Date()),stage:'Applied'};
+  for (const name of ['company','role','date','stage']) fields[name].value = job[name];
+  $('#heading').textContent = index < 0 ? 'Add application' : 'Edit application';
+  $('#remove').hidden = index < 0;
+  modal.showModal();
+}
+form.onsubmit = event => {
+  event.preventDefault();
+  const job = Object.fromEntries(new FormData(form));
+  job.company = job.company.trim();
+  job.role = job.role.trim();
+  const next = jobs.slice();
+  if (editing < 0) next.unshift(job);
+  else next[editing] = job;
+  save(next);
+};
+$('#remove').onclick = () => {
+  if (confirm('Delete this application?')) save(jobs.filter((_,i)=>i!==editing));
+};
+$('#clear').onclick = () => save(jobs.filter(j=>!j.sample));
+$('#cancel').onclick = () => modal.close();
+$('#add').onclick = () => openEditor(-1);
+$('#search').oninput = $('#filter').onchange = render;
+render();
+</script>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fairshare • Bill splitter</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#272440;background:#f7f4ee;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(940px,92%);margin:5vh auto}
+header,li,.actions{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{border-bottom:1px solid #d5d0c9;padding-bottom:20px}
+strong{font-size:1.35rem;letter-spacing:-.05em}
+strong:before{content:'÷';display:inline-grid;place-items:center;background:#4936ab;color:white;width:36px;height:36px;border-radius:50%;margin-right:9px}
+small{color:#625b70}
+h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.08;letter-spacing:-.055em;margin:44px 0 12px}
+p{margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+form,section{min-width:0;border-radius:24px;padding:clamp(20px,4vw,36px)}
+form{background:white;border:1px solid #e5e0d8}
+label{display:block;font-weight:600;margin-bottom:18px}
+input,button{font:inherit;padding:13px;border-radius:11px}
+input{display:block;width:100%;background:#faf9f6;border:1px solid #b5b0c2;margin-top:6px;color:inherit;font-size:1.2rem}
+button{border:0;background:#4936ab;color:white;font-weight:650;cursor:pointer;flex:1}
+button:hover{background:#322387}
+a{color:#4936ab}
+:focus-visible{outline:3px solid #ce6715;outline-offset:3px}
+section{background:#272440;color:white;font-variant-numeric:tabular-nums}
+h2,ul,dd{margin:0}
+ul{list-style:none;padding:0;margin:22px 0}
+li{border-top:1px dashed #787391;padding:12px 0;flex-wrap:wrap}
+b{font-size:1.35rem;color:#d7f491}
+section p{color:#e0daff}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px;border-top:1px solid #787391;padding-top:20px}
+dd{text-align:right;overflow-wrap:anywhere}
+dt:last-of-type,dd:last-child{font-weight:700;font-size:1.25rem}
+footer{margin:20px 0;color:#625b70}
+@media(max-width:720px){.grid{grid-template-columns:1fr}main{margin-top:20px}h1{margin-top:28px}}
+</style>
+<main>
+<header><strong>Fairshare</strong><small>INR · Bill splitter</small></header>
+<h1>Split the bill.</h1>
+<p>Include a tip and see how much each person pays.</p>
+<div class="grid">
+<form action="/#plan" method="post">
+<label>Bill in rupees<input name="bill" value="@@bill@@" type="number" min="0.01" max="9999999.99" step="0.01" inputmode="decimal" required></label>
+<label>Tip percentage (0–100)<input name="tip" value="@@tip@@" type="number" min="0" max="100" step="1" required></label>
+<label>People (1–100)<input name="people" value="@@people@@" type="number" min="1" max="100" step="1" required></label>
+<div class="actions"><button>Calculate split</button><a href="/">Reset example</a></div>
+</form>
+<section id="plan" tabindex="-1" aria-label="Calculation result">@@result@@</section>
+</div>
+<footer>Tip rounded to the nearest paisa. No bill history is stored by this app.</footer>
+</main>
+</html>

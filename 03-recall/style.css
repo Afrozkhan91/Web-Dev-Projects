@@ -1,0 +1,35 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f5f4ee;color:#172b32;font:1rem/1.55 system-ui,sans-serif}
+main,header {width:min(1060px,92%);margin:auto}
+header,.stats,li {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header {padding:22px 0;border-bottom:1px solid #cad1c9}
+strong {font-size:1.45rem;letter-spacing:-.04em}
+h1 {font-size:clamp(2.1rem,5vw,3.5rem);letter-spacing:-.055em;margin:30px 0 10px}
+h2 {font-size:1.3rem;margin:24px 0 12px;line-height:1.25}
+progress {width:100%;accent-color:#11695f;height:12px}
+.layout {display:grid;grid-template-columns:1.65fr 1fr;align-items:start;gap:24px;margin-top:22px}
+.layout>* {min-width:0}
+article,aside {padding:clamp(18px,3vw,34px);border-radius:22px;overflow-wrap:anywhere}
+article {color:white;background:radial-gradient(circle at 100% 0%,#295a58,transparent 55%),#10383d}
+article h2 {font-size:clamp(1.6rem,3.5vw,2.6rem);letter-spacing:-.03em;margin:26px 0 36px}
+small {display:inline-block;background:#daf4ac;color:#163c31;padding:4px 14px;border-radius:25px;font-weight:700}
+summary {border-top:1px solid #74938f;padding:18px 0 4px;cursor:pointer;color:#e6feba;font-weight:650}
+p {white-space:pre-wrap}
+aside {background:white;border:1px solid #dee0d6}
+aside h2 {margin-top:0}
+label {display:block;margin-bottom:16px;font-weight:600}
+input,textarea,button {font:inherit;border:1px solid #879791;border-radius:10px;padding:11px}
+input,textarea {display:block;width:100%;margin-top:4px;font-weight:400;resize:vertical;color:inherit}
+button {cursor:pointer;font-weight:650;color:white;background:#126458;border-color:transparent}
+button:hover {text-decoration:underline}
+aside button {width:100%}
+article form {display:flex;gap:10px;flex-wrap:wrap}
+article button {background:#daf4ac;color:#13332d}
+article button:first-of-type {background:white}
+:focus-visible {outline:3px solid #d66717;outline-offset:3px}
+ul {padding:0;margin:0}
+li {padding:13px 0;border-bottom:1px solid #cad1c9;overflow-wrap:anywhere}
+time {font-variant-numeric:tabular-nums;color:#176058}
+footer {padding:30px 0;color:#465b5e}
+[role=alert] {color:#932d17;font-weight:bold}
+@media(max-width:740px){.layout{grid-template-columns:1fr}header{padding:15px 0}}

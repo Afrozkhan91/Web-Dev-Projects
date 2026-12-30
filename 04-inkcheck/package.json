@@ -1,0 +1,12 @@
+{
+  "name": "inkcheck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {"react":"19.2.4","react-dom":"19.2.4"},
+  "devDependencies": {"esbuild":"0.27.3"}
+}
